@@ -1,7 +1,8 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Laptop, CalendarPlus, Instagram, UsersRound } from "lucide-react";
+import { formatEventDate, googleCalendarUrl, isUpcoming, toDateString } from "@/lib/tourDates";
 
 interface Event {
   startDate: string;
@@ -297,42 +298,18 @@ const scheduleData: Event[] = [
   },
 ];
 
+const sortedEvents = [...scheduleData].sort((a, b) => a.startDate.localeCompare(b.startDate));
+
 export function TourSchedule() {
   const [selectedInstructor, setSelectedInstructor] = useState<"all" | "nina" | "matheus" | "both">("all");
 
-  const sortedEvents = useMemo(() => {
-    return [...scheduleData].sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
-  }, []);
-
-  const currentDate = new Date();
-
-  const { upcomingEvents, pastEvents } = useMemo(() => {
-    const filtered = selectedInstructor === "all" ? sortedEvents : sortedEvents.filter((event) => event.instructor === selectedInstructor);
-
-    return filtered.reduce(
-      (acc, event) => {
-        const eventEndDate = new Date(event.endDate);
-        if (eventEndDate >= currentDate) {
-          acc.upcomingEvents.push(event);
-        } else {
-          acc.pastEvents.push(event);
-        }
-        return acc;
-      },
-      { upcomingEvents: [] as Event[], pastEvents: [] as Event[] }
-    );
-  }, [sortedEvents, currentDate, selectedInstructor]);
+  const today = toDateString(new Date());
+  const events = selectedInstructor === "all" ? sortedEvents : sortedEvents.filter((event) => event.instructor === selectedInstructor);
+  const upcomingEvents = events.filter((event) => isUpcoming(event.endDate, today));
+  const pastEvents = events.filter((event) => !isUpcoming(event.endDate, today));
 
   const addToCalendar = (event: Event) => {
-    const startDate = new Date(event.startDate);
-    const endDate = new Date(event.endDate);
-
-    const calendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.name)}&dates=${startDate
-      .toISOString()
-      .replace(/-|:|\.\d\d\d/g, "")}/${endDate.toISOString().replace(/-|:|\.\d\d\d/g, "")}&details=${encodeURIComponent(
-      `${event.name} at ${event.location}`
-    )}&location=${encodeURIComponent(event.location)}`;
-    window.open(calendarUrl, "_blank");
+    window.open(googleCalendarUrl(event), "_blank");
   };
 
   const renderEvent = (event: Event) => (
@@ -342,7 +319,7 @@ export function TourSchedule() {
           <h3 className="text-lg font-semibold text-white">{event.name}</h3>
           <p className="text-sm text-gray-300">{event.location}</p>
           <p className="text-sm text-gray-300">
-            {new Date(event.startDate).toLocaleDateString()} - {new Date(event.endDate).toLocaleDateString()}
+            {formatEventDate(event.startDate)} - {formatEventDate(event.endDate)}
           </p>
         </div>
       </div>
@@ -424,7 +401,17 @@ export function TourSchedule() {
           <TabsTrigger value="past">Past Events</TabsTrigger>
         </TabsList>
         <TabsContent value="upcoming">
-          <div className="space-y-4">{upcomingEvents.map(renderEvent)}</div>
+          {upcomingEvents.length > 0 ? (
+            <div className="space-y-4">{upcomingEvents.map(renderEvent)}</div>
+          ) : (
+            <p className="py-8 text-center text-gray-400">
+              No upcoming dates listed right now. Follow{" "}
+              <a href="https://www.instagram.com/ninaandmatheus" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">
+                @ninaandmatheus
+              </a>{" "}
+              for new ones.
+            </p>
+          )}
         </TabsContent>
         <TabsContent value="past">
           <div className="space-y-4">{pastEvents.map(renderEvent)}</div>

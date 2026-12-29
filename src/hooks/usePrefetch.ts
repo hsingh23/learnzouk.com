@@ -14,12 +14,8 @@ const routeImages = {
     'https://i.imgur.com/GLIf1mo.jpeg',
     'https://i.imgur.com/IZUyvY2.jpeg'
   ],
-  '/performances': [
-    // Add performance page images when they're added
-  ],
-  '/contact': [
-    // Add contact page images when they're added
-  ]
+  '/performances': [],
+  '/contact': []
 };
 
 export function usePrefetch() {
@@ -27,21 +23,7 @@ export function usePrefetch() {
     const images = routeImages[route as keyof typeof routeImages] || [];
     
     images.forEach(url => {
-      // Create a new image object
-      const img = new Image();
-      
-      // Set up load event for tracking (optional)
-      img.onload = () => {
-        console.log(`Prefetched: ${url}`);
-      };
-      
-      // Set up error handling (optional)
-      img.onerror = () => {
-        console.warn(`Failed to prefetch: ${url}`);
-      };
-      
-      // Start loading the image
-      img.src = url;
+      new Image().src = url;
     });
   }, []);
 
