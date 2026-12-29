@@ -18,7 +18,7 @@ export function Footer() {
             <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
             <div className="flex flex-col space-y-2">
               <Link to="/about" className="text-sm text-gray-400 hover:text-white">About Us</Link>
-              <Link to="/courses" className="text-sm text-gray-400 hover:text-white">Courses</Link>
+              <a href="https://school.learnzouk.com/" className="text-sm text-gray-400 hover:text-white">Courses</a>
               <Link to="/performances" className="text-sm text-gray-400 hover:text-white">Performances</Link>
               <Link to="/contact" className="text-sm text-gray-400 hover:text-white">Contact</Link>
             </div>
@@ -72,7 +72,7 @@ export function Footer() {
         </div>
         
         <div className="mt-8 pt-8 border-t border-gray-800 text-center text-sm text-gray-400">
-          2024 Nina & Matheus Dance. All rights reserved.
+          {new Date().getFullYear()} Nina & Matheus Dance. All rights reserved.
         </div>
       </div>
     </footer>

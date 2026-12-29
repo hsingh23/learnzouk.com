@@ -123,19 +123,8 @@ export function MediaCarousel({ media, enableAnimation = true }: MediaCarouselPr
                         </video>
                         <button
                           onClick={(e) => {
-                            console.log('Button clicked');
                             e.stopPropagation();
-                            const video = videoRefs.current[index];
-                            console.log('Current video ref:', video);
-                            console.log('Current index:', index);
-                            console.log('All video refs:', videoRefs.current);
-                            if (video) {
-                              video.muted = !video.muted;
-                              console.log('Video muted state changed to:', video.muted);
-                              setVideoMuted(video.muted);
-                            } else {
-                              console.log('No video element found for index:', index);
-                            }
+                            setVideoMuted(!videoMuted);
                           }}
                           className="absolute bottom-4 right-4 z-50 bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors"
                           type="button"
@@ -199,14 +188,6 @@ export function MediaCarousel({ media, enableAnimation = true }: MediaCarouselPr
                   )}
                   {item.type === 'text' && (
                     <div className="relative w-full h-full flex items-center justify-center bg-black rounded-xl overflow-hidden">
-                      <div className="absolute inset-0">
-                        <Image
-                          src="/patterns/dance-pattern.png"
-                          alt="Dance Pattern"
-                          fill
-                          className="object-cover opacity-10"
-                        />
-                      </div>
                       <div className="relative text-center max-w-2xl mx-auto px-6">
                         <motion.div
                           initial={{ opacity: 0, y: 20 }}

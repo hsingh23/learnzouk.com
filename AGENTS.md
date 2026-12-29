@@ -17,10 +17,11 @@ pnpm dev            # dev server (Vite, HMR)
 pnpm build          # tsc --noEmit && vite build — production build to dist/
 pnpm preview        # serve the built app locally
 pnpm lint           # ESLint, includes eslint-plugin-react-compiler (errors)
+pnpm test           # tour date tests (node --test, needs Node 22.6+)
 ```
 
-There are **no tests** in this repo. `pnpm build` (typecheck) + `pnpm lint`
-are the verification gates.
+Only the tour date logic has tests. `pnpm build` (typecheck), `pnpm lint` and
+`pnpm test` are the verification gates.
 
 ## Architecture map
 
@@ -37,7 +38,7 @@ are the verification gates.
   - `Navigation` (fixed, blur, mobile hamburger) and `Footer` (links/socials).
   - `TourSchedule` — hardcoded 2025 itinerary; Upcoming/Past computed from the
     current date; instructor filter (nina/matheus/both) with colored badges;
-    per-event Google Calendar link builder.
+    per-event Google Calendar link. Date logic is in `src/lib/tourDates.ts`.
   - `MediaCarousel` — reusable draggable carousel over `{type: video|image|text}`
     items; mute-syncs all `<video>` elements; optional scale animation.
   - `Youtube` — **vendored copy** of react-youtube (see decisions/001). Do not
@@ -47,13 +48,12 @@ are the verification gates.
   - `useGoogleAnalytics` — fires `gtag('config', …, { page_path })` on route
     change (GA measurement ID `G-QPJM45H9RD`, also in `index.html`).
   - `usePrefetch` — route→Imgur-URL map warmed via `new Image()` on nav hover.
-  - `usePWA` — SW registration status/offline-ready flag (currently unused by
-    UI; `main.tsx` does its own registration).
 - `vite.config.ts` — React plugin **with React Compiler Babel plugin**, plus
   VitePWA: manifest, icon set, Workbox precache of the app shell, CacheFirst
   runtime caches for `i.imgur.com`, `youtube.com`, `fonts.googleapis.com`,
   `fonts.gstatic.com` (365-day expiry).
-- `index.html` — SEO/OG/Twitter meta, GA snippet, canonical URL.
+- `index.html` — SEO/OG/Twitter meta, GA snippet. `App.tsx` renders the
+  per-route canonical URL.
 - `public/` — favicon, OG image, PWA icons, promo media, `sitemap.xml`,
   `robots.txt`.
 - `netlify.toml` — the SPA fallback redirect `/* → /index.html` (status 200).
@@ -88,8 +88,6 @@ are the verification gates.
 - **Images are remote Imgur URLs** hardcoded in components and duplicated in
   `usePrefetch`'s route map — when you change an image on a page, update the
   matching entry in `src/hooks/usePrefetch.ts` too.
-- `Footer` links to `/courses`, which is **not a registered route** (renders
-  nothing in the outlet). The registered School link is external.
 - **Lockfile:** use pnpm only. `package-lock.json` was deleted when the project
   moved to pnpm; don't reintroduce one.
 - `.idx/` is Google IDX workspace config (dev environment used by the owner);

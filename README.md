@@ -85,7 +85,7 @@ source (see `index.html`, `src/hooks/useGoogleAnalytics.ts`, and
     │   ├── MediaCarousel.tsx# reusable image/video/text carousel
     │   ├── Youtube.tsx      # vendored react-youtube player
     │   └── ui/              # shadcn/ui primitives (button, card, tabs, ...)
-    ├── hooks/               # usePrefetch, usePWA, useGoogleAnalytics
+    ├── hooks/               # usePrefetch, useGoogleAnalytics
     └── lib/utils.ts         # cn() helper
 ```
 
